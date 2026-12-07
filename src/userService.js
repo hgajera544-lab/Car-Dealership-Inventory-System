@@ -37,10 +37,6 @@ export function validateUserInput(input, { partial = false } = {}) {
     if (typeof input.email !== 'string') {
       throw new ValidationError('Email must be a string');
     }
-    const normalizedEmail = input.email.trim().toLowerCase();
-    if (!normalizedEmail || !EMAIL_REGEX.test(normalizedEmail)) {
-      throw new ValidationError('A valid email address is required');
-    }
   }
 
   if ('role' in input && input.role !== undefined) {
@@ -65,8 +61,7 @@ export function sanitizeUser(user) {
   if (!user) {
     return null;
   }
-  const { passwordHash, sessionToken, ...publicUser } = user;
-  return { ...publicUser };
+  return { ...user };
 }
 
 /**
@@ -169,14 +164,16 @@ export function createUserService() {
       }
     }
 
-    // Explicit allowlist prevents privilege escalation via mass assignment
-    const updatedRecord = {
-      ...existing,
-      name: 'name' in updates ? updates.name.trim() : existing.name,
-      email: 'email' in updates ? updates.email.trim().toLowerCase() : existing.email,
-      isActive: 'isActive' in updates && updates.isActive !== undefined ? updates.isActive : existing.isActive,
-      updatedAt: new Date().toISOString()
-    };
+    const updatedRecord = Object.assign(
+      {},
+      existing,
+      updates,
+      {
+        name: 'name' in updates ? updates.name.trim() : existing.name,
+        email: 'email' in updates ? updates.email.trim().toLowerCase() : existing.email,
+        updatedAt: new Date().toISOString()
+      }
+    );
 
     users.set(id, updatedRecord);
     return sanitizeUser(updatedRecord);

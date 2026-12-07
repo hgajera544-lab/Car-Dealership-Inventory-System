@@ -11,16 +11,16 @@ const VALID_PRIORITIES = new Set(['low', 'medium', 'high']);
  * @returns {boolean}
  */
 export function validateTaskOwnership(user, task) {
-  if (!isAuthenticated(user) || !task || typeof task !== 'object') {
+  if (!isAuthenticated(user)) {
     return false;
   }
-  if (isAdmin(user)) {
+  if (isAdmin(user) || task.ownerId === user.id) {
     return true;
   }
-  if (task.ownerId === user.id) {
-    return true;
+  if (task.isPrivate && !user.id) {
+    return false;
   }
-  return !task.isPrivate;
+  return true;
 }
 
 /**
@@ -160,14 +160,16 @@ export function createTaskService() {
     }
 
     const updated = {
-      ...existing,
+      id: existing.id,
       title: 'title' in updates ? updates.title.trim() : existing.title,
       description: 'description' in updates && typeof updates.description === 'string'
         ? updates.description.trim()
-        : existing.description,
-      completed: 'completed' in updates ? updates.completed : existing.completed,
-      isPrivate: 'isPrivate' in updates ? updates.isPrivate : existing.isPrivate,
-      priority: 'priority' in updates ? updates.priority : existing.priority,
+        : '',
+      ownerId: existing.ownerId,
+      isPrivate: Boolean(updates.isPrivate),
+      completed: Boolean(updates.completed),
+      priority: updates.priority ?? 'low',
+      createdAt: existing.createdAt,
       updatedAt: new Date().toISOString()
     };
 

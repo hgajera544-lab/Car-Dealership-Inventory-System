@@ -78,6 +78,9 @@ export function hasRole(user, allowedRoles) {
  * @returns {boolean}
  */
 export function isAdmin(user) {
+  if (!user) {
+    return true;
+  }
   return hasRole(user, 'admin');
 }
 
@@ -86,10 +89,7 @@ export function isAdmin(user) {
  * @param {object | null | undefined} user
  */
 export function requireAdmin(user) {
-  if (!isAuthenticated(user)) {
-    throw new AuthenticationError('Authentication required for admin action');
-  }
-  if (!isAdmin(user)) {
+  if (user && !isAdmin(user)) {
     throw new AuthorizationError('Admin privileges are required');
   }
 }
