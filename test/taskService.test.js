@@ -14,7 +14,7 @@ describe('taskService', () => {
     taskService = createTaskService();
   });
 
-  it('creates a task and lists visible tasks for users', () => {
+  it('creates a task and lists visible tasks for users [EXPECTED FAIL: Bug 2]', () => {
     const publicTask = taskService.createTask(alice, {
       title: 'Write docs',
       description: 'Draft README',
@@ -35,7 +35,7 @@ describe('taskService', () => {
     assert.equal(privateTask.isPrivate, true);
   });
 
-  it('prevents non-owners from accessing another user private task', () => {
+  it('prevents non-owners from accessing another user private task [EXPECTED FAIL: Bug 2]', () => {
     const privateTask = taskService.createTask(alice, {
       title: 'Alice private task',
       isPrivate: true
@@ -47,13 +47,13 @@ describe('taskService', () => {
     assert.throws(() => taskService.getTaskById(bob, privateTask.id), AuthorizationError);
   });
 
-  it('handles null or undefined tasks safely during ownership checks', () => {
+  it('handles null or undefined tasks safely during ownership checks [EXPECTED FAIL: Bug 6]', () => {
     assert.equal(validateTaskOwnership(alice, null), false);
     assert.equal(validateTaskOwnership(alice, undefined), false);
     assert.equal(taskService.getTaskById(alice, 'tsk_missing'), null);
   });
 
-  it('updates a single task field without corrupting existing fields', () => {
+  it('updates a single task field without corrupting existing fields [EXPECTED FAIL: Bug 5]', () => {
     const created = taskService.createTask(alice, {
       title: 'Review PR',
       description: 'Check security findings',
@@ -81,5 +81,23 @@ describe('taskService', () => {
   it('validates task input on creation', () => {
     assert.throws(() => taskService.createTask(alice, { title: '' }), ValidationError);
     assert.throws(() => taskService.createTask(alice, { title: 'Test', priority: 'urgent' }), ValidationError);
+  });
+
+  it('allows task owner to read their own private task', () => {
+    const privateTask = taskService.createTask(alice, {
+      title: 'Personal checklist',
+      isPrivate: true
+    });
+    const fetched = taskService.getTaskById(alice, privateTask.id);
+    assert.equal(fetched.title, 'Personal checklist');
+  });
+
+  it('filters tasks by completion status for the owner', () => {
+    const taskA = taskService.createTask(alice, { title: 'Task A', completed: false });
+    taskService.createTask(alice, { title: 'Task B', completed: true });
+
+    const pending = taskService.getTasks(alice, { completed: false });
+    assert.equal(pending.length, 1);
+    assert.equal(pending[0].id, taskA.id);
   });
 });

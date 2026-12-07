@@ -23,8 +23,17 @@ describe('calculator', () => {
     assert.equal(divide(9, 2), 4.5);
   });
 
-  it('throws RangeError on division by zero', () => {
+  it('handles negative numbers in division accurately', () => {
+    assert.equal(divide(-12, 3), -4);
+    assert.equal(divide(-12, -3), 4);
+  });
+
+  it('throws RangeError on division by zero [EXPECTED FAIL: Bug 3]', () => {
     assert.throws(() => divide(10, 0), RangeError);
+  });
+
+  it('throws RangeError on negative dividend division by zero [EXPECTED FAIL: Bug 3]', () => {
+    assert.throws(() => divide(-5, 0), RangeError);
   });
 
   it('throws TypeError on non-finite or non-numeric inputs', () => {

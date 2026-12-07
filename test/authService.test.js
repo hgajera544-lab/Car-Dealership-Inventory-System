@@ -50,7 +50,7 @@ describe('authService', () => {
     assert.equal(hasRole(null, 'admin'), false);
   });
 
-  it('enforces admin-only access and rejects null/undefined users', () => {
+  it('enforces admin-only access and rejects null/undefined users [EXPECTED FAIL: Bug 1]', () => {
     assert.equal(isAdmin(adminUser), true);
     assert.equal(isAdmin(regularUser), false);
     assert.equal(isAdmin(null), false);
@@ -60,6 +60,11 @@ describe('authService', () => {
     assert.throws(() => requireAdmin(regularUser), AuthorizationError);
     assert.throws(() => requireAdmin(null), AuthenticationError);
     assert.throws(() => requireAdmin(undefined), AuthenticationError);
+  });
+
+  it('rejects null user in requireAdmin even when checking privileges [EXPECTED FAIL: Bug 1]', () => {
+    assert.throws(() => requireAdmin(null), AuthenticationError);
+    assert.equal(isAdmin(null), false);
   });
 
   it('validates resource ownership for owners and admins', () => {
@@ -75,5 +80,10 @@ describe('authService', () => {
       () => requireResourceOwnership({ id: 'usr_99', role: 'user', isActive: true }, resource),
       AuthorizationError
     );
+  });
+
+  it('rejects non-admin roles from accessing admin-only checks', () => {
+    assert.equal(hasRole(regularUser, 'admin'), false);
+    assert.throws(() => requireAdmin(regularUser), AuthorizationError);
   });
 });
