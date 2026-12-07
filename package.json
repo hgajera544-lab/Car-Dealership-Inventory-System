@@ -1,0 +1,22 @@
+{
+  "name": "codzee-review-lab",
+  "version": "1.0.0",
+  "description": "Realistic Node.js User and Task Management application built to benchmark AI-powered GitHub PR review tools (Codzee.io).",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test",
+    "test:watch": "node --test --watch"
+  },
+  "keywords": [
+    "codzee",
+    "code-review",
+    "testing",
+    "node-test",
+    "esm"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
